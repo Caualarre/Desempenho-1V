@@ -18,8 +18,8 @@ Além da implementação, são realizados experimentos para analisar o comportam
 
 - Linguagem: C
 - Compilador: GCC
-- Editor: Visual Studio Code
-- Sistema operacional: Windows
+- Editor: Visual Studio Code 1.134
+- Sistema operacional: Windows 11
 - Contador de tempo: `QueryPerformanceCounter`
 - Número de repetições por tamanho de vetor: 11
 
