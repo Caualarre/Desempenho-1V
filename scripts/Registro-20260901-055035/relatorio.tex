@@ -1,0 +1,538 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{siunitx}
+\usepackage{hyperref}
+
+\geometry{
+    margin=2.5cm
+}
+
+\title{Relatório de Análise de Desempenho}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Identificação da análise}
+
+\begin{tabular}{ll}
+Data e hora: & 01/09/2026 05:50:35 \\
+Arquivo de dados: & \texttt{coleta.csv} \\
+Executáveis: & \texttt{desempenho-c.exe} \\
+Tamanhos analisados: & 32, 64, 128, 256, 512, 1024, 2048, 4096 \\
+Bootstrap: & 10000 reamostragens \\
+\end{tabular}
+
+\subsection*{Linha de comando}
+
+\begin{verbatim}
+analise.py ..\scripts\coleta.csv 32 64 128 256 512 1024 2048 4096
+\end{verbatim}
+
+\section{Metodologia de análise}
+
+Para cada combinação entre executável e tamanho de problema,
+as observações foram analisadas de forma independente. Foram
+calculadas medidas de tendência central, dispersão e forma da
+distribuição. A precisão da estimativa da média foi caracterizada
+por um intervalo de confiança de 95\% baseado na distribuição
+$t$ de Student e por um intervalo de confiança bootstrap
+percentual.
+
+A presença de possíveis valores discrepantes foi verificada pelo
+critério de $1{,}5\times IQR$. Esses valores foram identificados,
+mas não removidos da análise.
+
+Também foram avaliadas a existência de tendência temporal nas
+observações, a autocorrelação entre execuções e a evolução da
+média acumulada.
+
+\section{Dispersão temporal das execuções}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{dispersao.jpg}
+    \caption{Tempos observados em função da ordem global de execução.}
+\end{figure}
+
+\section{Distribuição dos tempos}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{boxplot.jpg}
+    \caption{Boxplots dos tempos observados em cada caso experimental.}
+\end{figure}
+
+\section{Estatísticas descritivas}
+
+{\tiny\begin{longtable}{
+    l
+    r
+    r
+    r
+    r
+    r
+    r
+    r
+}
+\toprule
+Executável &
+Tamanho &
+$n$ &
+Média &
+Mediana &
+Aparada &
+DP &
+CV (\%) \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & 30 & 0.606367 & 0.578400 & 0.592129 & 0.084176 & 13.88 \\
+desempenho-c.exe & 64 & 30 & 1.153303 & 1.129100 & 1.139037 & 0.089894 & 7.79 \\
+desempenho-c.exe & 128 & 30 & 2.387323 & 2.317000 & 2.348267 & 0.198012 & 8.29 \\
+desempenho-c.exe & 256 & 30 & 4.728130 & 4.628400 & 4.672258 & 0.370362 & 7.83 \\
+desempenho-c.exe & 512 & 30 & 9.351223 & 9.255150 & 9.258383 & 0.638183 & 6.82 \\
+desempenho-c.exe & 1024 & 30 & 18.692667 & 18.519950 & 18.641967 & 0.598444 & 3.20 \\
+desempenho-c.exe & 2048 & 30 & 37.727470 & 36.901100 & 37.098363 & 3.460986 & 9.17 \\
+desempenho-c.exe & 4096 & 30 & 74.253340 & 74.197150 & 74.044854 & 2.893572 & 3.90 \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Quartis, amplitude e valores extremos}
+
+{\tiny\begin{longtable}{
+    l
+    r
+    r
+    r
+    r
+    r
+    r
+}
+\toprule
+Executável &
+Tamanho &
+Mínimo &
+Q1 &
+Q3 &
+Máximo &
+IQR \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & 0.505900 & 0.551500 & 0.644250 & 0.858600 & 0.092750 \\
+desempenho-c.exe & 64 & 1.035000 & 1.090925 & 1.180550 & 1.387800 & 0.089625 \\
+desempenho-c.exe & 128 & 2.178100 & 2.261325 & 2.452100 & 2.958900 & 0.190775 \\
+desempenho-c.exe & 256 & 4.337600 & 4.488325 & 4.842575 & 6.206500 & 0.354250 \\
+desempenho-c.exe & 512 & 8.487800 & 8.962550 & 9.516175 & 11.855500 & 0.553625 \\
+desempenho-c.exe & 1024 & 17.639500 & 18.337775 & 18.981325 & 20.620600 & 0.643550 \\
+desempenho-c.exe & 2048 & 33.588000 & 36.406050 & 37.873825 & 53.202600 & 1.467775 \\
+desempenho-c.exe & 4096 & 69.145500 & 72.831500 & 75.155725 & 85.148100 & 2.324225 \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Forma da distribuição e valores discrepantes}
+
+{\tiny\begin{longtable}{
+    l
+    r
+    r
+    r
+    r
+    r
+}
+\toprule
+Executável &
+Tamanho &
+Assimetria &
+Curtose &
+Outliers &
+Outliers (\%) \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & 1.783 & 3.301 & 2 & 6.67 \\
+desempenho-c.exe & 64 & 1.363 & 1.430 & 3 & 10.00 \\
+desempenho-c.exe & 128 & 1.775 & 2.956 & 3 & 10.00 \\
+desempenho-c.exe & 256 & 2.382 & 7.954 & 1 & 3.33 \\
+desempenho-c.exe & 512 & 2.255 & 7.486 & 2 & 6.67 \\
+desempenho-c.exe & 1024 & 1.196 & 2.503 & 1 & 3.33 \\
+desempenho-c.exe & 2048 & 3.520 & 14.522 & 3 & 10.00 \\
+desempenho-c.exe & 4096 & 1.692 & 6.211 & 2 & 6.67 \\
+\bottomrule
+\end{longtable}}
+
+Os valores identificados como possíveis outliers foram mantidos
+nas estatísticas. O arquivo \texttt{outliers.csv} permite localizar
+cada uma dessas observações na coleta original.
+
+\section{Precisão da estimativa da média}
+
+A tabela apresenta dois intervalos de confiança de 95\% para a
+média: o primeiro obtido pela distribuição $t$ de Student e o
+segundo pelo procedimento bootstrap. As margens são expressas
+como a semilargura do respectivo intervalo em relação à média.
+
+{\tiny\begin{longtable}{
+    l
+    r
+    r
+    r
+    r
+    r
+    r
+    r
+    r
+}
+\toprule
+Executável &
+Tamanho &
+Média &
+$t$ inf. &
+$t$ sup. &
+Margem $t$ &
+Boot. inf. &
+Boot. sup. &
+Margem boot. \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & 0.606367 & 0.574938 & 0.637795 & 5.18\% & 0.579473 & 0.638150 & 4.84\% \\
+desempenho-c.exe & 64 & 1.153303 & 1.119740 & 1.186867 & 2.91\% & 1.124430 & 1.186097 & 2.67\% \\
+desempenho-c.exe & 128 & 2.387323 & 2.313393 & 2.461254 & 3.10\% & 2.323797 & 2.461700 & 2.89\% \\
+desempenho-c.exe & 256 & 4.728130 & 4.589850 & 4.866410 & 2.92\% & 4.610590 & 4.874093 & 2.79\% \\
+desempenho-c.exe & 512 & 9.351223 & 9.112949 & 9.589498 & 2.55\% & 9.148863 & 9.586377 & 2.34\% \\
+desempenho-c.exe & 1024 & 18.692667 & 18.469229 & 18.916104 & 1.20\% & 18.490053 & 18.915190 & 1.14\% \\
+desempenho-c.exe & 2048 & 37.727470 & 36.435262 & 39.019678 & 3.43\% & 36.708917 & 39.120887 & 3.20\% \\
+desempenho-c.exe & 4096 & 74.253340 & 73.172984 & 75.333696 & 1.45\% & 73.306213 & 75.350853 & 1.38\% \\
+\bottomrule
+\end{longtable}}
+
+\section{Forma das distribuições e normalidade}
+
+O teste de Jarque--Bera é apresentado apenas como diagnóstico
+complementar da forma das distribuições. A interpretação não deve
+ser reduzida a uma classificação mecânica de ``normal'' ou
+``não normal'', devendo ser considerada conjuntamente com os
+histogramas e gráficos Q--Q.
+
+{\tiny\begin{longtable}{lrrrr}
+\toprule
+Executável &
+Tamanho &
+JB &
+$p$ &
+Observações \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & 29.517 & 0.0000 & evidência contra normalidade \\
+desempenho-c.exe & 64 & 11.847 & 0.0027 & evidência contra normalidade \\
+desempenho-c.exe & 128 & 26.681 & 0.0000 & evidência contra normalidade \\
+desempenho-c.exe & 256 & 107.458 & 0.0000 & evidência contra normalidade \\
+desempenho-c.exe & 512 & 95.482 & 0.0000 & evidência contra normalidade \\
+desempenho-c.exe & 1024 & 14.986 & 0.0006 & evidência contra normalidade \\
+desempenho-c.exe & 2048 & 325.545 & 0.0000 & evidência contra normalidade \\
+desempenho-c.exe & 4096 & 62.542 & 0.0000 & evidência contra normalidade \\
+\bottomrule
+\end{longtable}}
+
+\subsection{desempenho-c.exe -- tamanho 32}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_32.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_32.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 64}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_64.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_64.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 128}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_128.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_128.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 256}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_256.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_256.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 512}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_512.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_512.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 1024}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_1024.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_1024.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 2048}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_2048.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_2048.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\subsection{desempenho-c.exe -- tamanho 4096}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{histogramas/desempenho-c_exe_4096.jpg}
+    \caption{Histograma dos tempos.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{qqplots/desempenho-c_exe_4096.jpg}
+    \caption{Gráfico Q--Q.}
+\end{figure}
+
+\section{Estabilidade temporal}
+
+A existência de uma tendência sistemática no decorrer da coleta
+foi examinada por regressão linear do tempo em função da ordem de
+execução e pelas correlações de Pearson e Spearman.
+
+{\tiny\begin{longtable}{lrrrrr}
+\toprule
+Executável &
+Tamanho &
+Inclinação &
+$R^2$ &
+Pearson &
+Spearman \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & -0.0001836537 & 0.0239 & -0.1546 & -0.0732 \\
+desempenho-c.exe & 64 & -0.0001428315 & 0.0127 & -0.1127 & -0.2743 \\
+desempenho-c.exe & 128 & -0.0013732497 & 0.2304 & -0.4800 & -0.3591 \\
+desempenho-c.exe & 256 & -0.0018982468 & 0.1317 & -0.3629 & -0.4394 \\
+desempenho-c.exe & 512 & -0.0027329630 & 0.0911 & -0.3019 & -0.3099 \\
+desempenho-c.exe & 1024 & -0.0029781339 & 0.1218 & -0.3490 & -0.3602 \\
+desempenho-c.exe & 2048 & -0.0127292365 & 0.0679 & -0.2605 & -0.1733 \\
+desempenho-c.exe & 4096 & 0.0017953105 & 0.0019 & 0.0437 & 0.0247 \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Autocorrelação}
+
+{\tiny\begin{longtable}{lrrr}
+\toprule
+Executável &
+Tamanho &
+Lag &
+Autocorrelação \\
+\midrule
+\endhead
+desempenho-c.exe & 32 & 1 & 0.1895 \\
+desempenho-c.exe & 32 & 2 & -0.1232 \\
+desempenho-c.exe & 32 & 3 & -0.0324 \\
+desempenho-c.exe & 32 & 4 & -0.1389 \\
+desempenho-c.exe & 32 & 5 & -0.2110 \\
+desempenho-c.exe & 64 & 1 & -0.0630 \\
+desempenho-c.exe & 64 & 2 & 0.0748 \\
+desempenho-c.exe & 64 & 3 & -0.2274 \\
+desempenho-c.exe & 64 & 4 & -0.0643 \\
+desempenho-c.exe & 64 & 5 & -0.2018 \\
+desempenho-c.exe & 128 & 1 & 0.4147 \\
+desempenho-c.exe & 128 & 2 & 0.2007 \\
+desempenho-c.exe & 128 & 3 & 0.0052 \\
+desempenho-c.exe & 128 & 4 & -0.0454 \\
+desempenho-c.exe & 128 & 5 & 0.0014 \\
+desempenho-c.exe & 256 & 1 & -0.0697 \\
+desempenho-c.exe & 256 & 2 & 0.0747 \\
+desempenho-c.exe & 256 & 3 & -0.0344 \\
+desempenho-c.exe & 256 & 4 & 0.0848 \\
+desempenho-c.exe & 256 & 5 & -0.0461 \\
+desempenho-c.exe & 512 & 1 & -0.0448 \\
+desempenho-c.exe & 512 & 2 & 0.1296 \\
+desempenho-c.exe & 512 & 3 & 0.0198 \\
+desempenho-c.exe & 512 & 4 & -0.3035 \\
+desempenho-c.exe & 512 & 5 & -0.0128 \\
+desempenho-c.exe & 1024 & 1 & 0.1604 \\
+desempenho-c.exe & 1024 & 2 & -0.1176 \\
+desempenho-c.exe & 1024 & 3 & 0.1694 \\
+desempenho-c.exe & 1024 & 4 & 0.0562 \\
+desempenho-c.exe & 1024 & 5 & 0.2742 \\
+desempenho-c.exe & 2048 & 1 & -0.1459 \\
+desempenho-c.exe & 2048 & 2 & 0.0553 \\
+desempenho-c.exe & 2048 & 3 & 0.0857 \\
+desempenho-c.exe & 2048 & 4 & -0.0888 \\
+desempenho-c.exe & 2048 & 5 & -0.0131 \\
+desempenho-c.exe & 4096 & 1 & -0.2829 \\
+desempenho-c.exe & 4096 & 2 & -0.2039 \\
+desempenho-c.exe & 4096 & 3 & 0.1121 \\
+desempenho-c.exe & 4096 & 4 & 0.1302 \\
+desempenho-c.exe & 4096 & 5 & -0.0043 \\
+\bottomrule
+\end{longtable}}
+
+\section{Convergência da média}
+
+Os gráficos seguintes mostram a evolução da média acumulada à medida que novas observações são incorporadas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_32.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 32.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_64.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 64.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_128.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 128.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_256.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 256.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_512.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 512.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_1024.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 1024.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_2048.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 2048.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{convergencia/desempenho-c_exe_4096.jpg}
+    \caption{Convergência da média -- desempenho-c.exe, tamanho 4096.}
+\end{figure}
+
+\section{Síntese dos resultados}
+
+\subsection{desempenho-c.exe -- tamanho 32}
+
+O tempo médio observado foi de 0.606367 ms, enquanto a mediana foi de 0.578400 ms e a média aparada em 10\% foi de 0.592129 ms. O coeficiente de variação foi de 13.88\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [0.574938; 0.637795] ms, com margem relativa de 5.18\%. O bootstrap produziu o intervalo [0.579473; 0.638150] ms, com margem relativa de 4.84\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 2 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 64}
+
+O tempo médio observado foi de 1.153303 ms, enquanto a mediana foi de 1.129100 ms e a média aparada em 10\% foi de 1.139037 ms. O coeficiente de variação foi de 7.79\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [1.119740; 1.186867] ms, com margem relativa de 2.91\%. O bootstrap produziu o intervalo [1.124430; 1.186097] ms, com margem relativa de 2.67\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 3 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 128}
+
+O tempo médio observado foi de 2.387323 ms, enquanto a mediana foi de 2.317000 ms e a média aparada em 10\% foi de 2.348267 ms. O coeficiente de variação foi de 8.29\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [2.313393; 2.461254] ms, com margem relativa de 3.10\%. O bootstrap produziu o intervalo [2.323797; 2.461700] ms, com margem relativa de 2.89\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 3 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 256}
+
+O tempo médio observado foi de 4.728130 ms, enquanto a mediana foi de 4.628400 ms e a média aparada em 10\% foi de 4.672258 ms. O coeficiente de variação foi de 7.83\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [4.589850; 4.866410] ms, com margem relativa de 2.92\%. O bootstrap produziu o intervalo [4.610590; 4.874093] ms, com margem relativa de 2.79\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 1 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 512}
+
+O tempo médio observado foi de 9.351223 ms, enquanto a mediana foi de 9.255150 ms e a média aparada em 10\% foi de 9.258383 ms. O coeficiente de variação foi de 6.82\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [9.112949; 9.589498] ms, com margem relativa de 2.55\%. O bootstrap produziu o intervalo [9.148863; 9.586377] ms, com margem relativa de 2.34\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 2 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 1024}
+
+O tempo médio observado foi de 18.692667 ms, enquanto a mediana foi de 18.519950 ms e a média aparada em 10\% foi de 18.641967 ms. O coeficiente de variação foi de 3.20\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [18.469229; 18.916104] ms, com margem relativa de 1.20\%. O bootstrap produziu o intervalo [18.490053; 18.915190] ms, com margem relativa de 1.14\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 1 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 2048}
+
+O tempo médio observado foi de 37.727470 ms, enquanto a mediana foi de 36.901100 ms e a média aparada em 10\% foi de 37.098363 ms. O coeficiente de variação foi de 9.17\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [36.435262; 39.019678] ms, com margem relativa de 3.43\%. O bootstrap produziu o intervalo [36.708917; 39.120887] ms, com margem relativa de 3.20\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 3 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\subsection{desempenho-c.exe -- tamanho 4096}
+
+O tempo médio observado foi de 74.253340 ms, enquanto a mediana foi de 74.197150 ms e a média aparada em 10\% foi de 74.044854 ms. O coeficiente de variação foi de 3.90\%. O intervalo de confiança de 95\% baseado na distribuição $t$ foi [73.172984; 75.333696] ms, com margem relativa de 1.45\%. O bootstrap produziu o intervalo [73.306213; 75.350853] ms, com margem relativa de 1.38\%. A proximidade entre média e mediana indica que essas duas medidas fornecem descrições semelhantes da tendência central. Foram identificados 2 possíveis valores discrepantes pelo critério $1{,}5\times IQR$. 
+
+\section{Arquivos associados}
+
+Os dados e resultados utilizados neste relatório estão preservados
+no mesmo diretório:
+
+\begin{itemize}
+    \item \texttt{coleta.csv}: dados brutos;
+    \item \texttt{estatisticas.csv}: estatísticas calculadas;
+    \item \texttt{outliers.csv}: possíveis valores discrepantes;
+    \item \texttt{autocorrelacao.csv}: coeficientes de autocorrelação;
+    \item \texttt{analise.py}: versão do programa de análise utilizada.
+\end{itemize}
+
+\end{document}
